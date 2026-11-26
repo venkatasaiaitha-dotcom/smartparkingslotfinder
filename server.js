@@ -3,8 +3,8 @@ const express = require('express');
 const dotenv = require('dotenv');
 const cors = require('cors');
 const morgan = require('morgan');
-const connectDB = require('./config/db');
-const errorHandler = require('./middleware/errorHandler');
+const connectDB = require('./backend/config/db');
+const errorHandler = require('./backend/middleware/errorHandler');
 
 // Load environment variables
 dotenv.config();
@@ -27,7 +27,7 @@ if (process.env.NODE_ENV !== 'test') {
 }
 
 // Serve static frontend assets
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(path.join(__dirname, 'frontend')));
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {
@@ -43,7 +43,7 @@ app.get('/api/health', (req, res) => {
 // Seed route to allow 1-click reseed from browser/admin
 app.post('/api/seed', async (req, res, next) => {
   try {
-    const seedDatabase = require('./utils/seedData');
+    const seedDatabase = require('./backend/utils/seedData');
     const result = await seedDatabase();
     res.json({
       success: true,
@@ -55,17 +55,17 @@ app.post('/api/seed', async (req, res, next) => {
   }
 });
 
-// API Routes
-app.use('/api/auth', require('./routes/authRoutes'));
-app.use('/api/locations', require('./routes/locationRoutes'));
-app.use('/api/slots', require('./routes/slotRoutes'));
-app.use('/api/bookings', require('./routes/bookingRoutes'));
-app.use('/api/admin', require('./routes/adminRoutes'));
+// Backend API Routes
+app.use('/api/auth', require('./backend/routes/authRoutes'));
+app.use('/api/locations', require('./backend/routes/locationRoutes'));
+app.use('/api/slots', require('./backend/routes/slotRoutes'));
+app.use('/api/bookings', require('./backend/routes/bookingRoutes'));
+app.use('/api/admin', require('./backend/routes/adminRoutes'));
 
 // Fallback to index.html for SPA navigation
 app.use((req, res, next) => {
   if (req.method === 'GET' && !req.path.startsWith('/api')) {
-    return res.sendFile(path.join(__dirname, 'public', 'index.html'));
+    return res.sendFile(path.join(__dirname, 'frontend', 'index.html'));
   }
   next();
 });

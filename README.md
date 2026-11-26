@@ -96,22 +96,37 @@ This project strictly follows RESTful principles and implements all required HTT
 
 ## 🚀 5. How to Run the Project Locally
 
-### Prerequisites
+### ⚡ Method A: 1-Click Launch (Recommended for Windows)
+Simply double-click the included batch launcher:
+👉 **`start.bat`**
+
+This script will automatically:
+1. Verify Node.js is installed.
+2. Install npm dependencies (`npm install`) if missing.
+3. Seed the MongoDB database with 5 parking facilities, 50 slots, and demo accounts (`npm run seed`).
+4. Start the Express server on port 5000.
+5. Automatically open the web application in your default browser at `http://localhost:5000`!
+
+---
+
+### 💻 Method B: Manual Terminal Execution
+
+#### Prerequisites
 * **Node.js** (v18+)
 * **MongoDB** (running on `mongodb://127.0.0.1:27017`)
 
-### Step 1: Install Dependencies
+#### Step 1: Install Dependencies
 ```bash
 npm install
 ```
 
-### Step 2: Seed the Database
+#### Step 2: Seed the Database
 Populates 5 parking facilities, 50 slots, sample reservations, and pre-configured user & admin accounts:
 ```bash
 npm run seed
 ```
 
-### Step 3: Start the Express Server
+#### Step 3: Start the Express Server
 ```bash
 npm start
 ```
