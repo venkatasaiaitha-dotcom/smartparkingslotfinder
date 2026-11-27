@@ -1,6 +1,6 @@
 /**
- * Slots Module
- * Manages Slot Listing, Filters, Real-Time Availability & Parking Bay Visualizer
+ * Slots Module - Unslopped Design
+ * Manages Bay Listing, Filter Controls, Real-Time Availability & Architectural Grid
  */
 
 const SlotsModule = {
@@ -45,7 +45,7 @@ const SlotsModule = {
       select.innerHTML = this.locationsList
         .map(
           (loc) =>
-            `<option value="${loc._id}">${loc.name} (${loc.availableSlots} free / ${loc.totalSlots})</option>`
+            `<option value="${loc._id}">${loc.name} (${loc.availableSlots} free of ${loc.totalSlots})</option>`
         )
         .join('');
 
@@ -68,9 +68,9 @@ const SlotsModule = {
     const grid = document.getElementById('slotsGrid');
     if (grid) {
       grid.innerHTML = `
-        <div class="col-span-full py-12 text-center text-gray-400">
-          <i class="fas fa-spinner fa-spin text-3xl mb-3 text-blue-500"></i>
-          <p>Loading smart parking slots...</p>
+        <div class="col-span-full py-16 text-center text-neutral-400">
+          <i class="fas fa-circle-notch fa-spin text-xl mb-3 text-neutral-500"></i>
+          <p class="text-sm">Loading parking bays...</p>
         </div>
       `;
     }
@@ -94,9 +94,8 @@ const SlotsModule = {
       console.error('Error fetching slots:', error);
       if (grid) {
         grid.innerHTML = `
-          <div class="col-span-full py-8 text-center text-red-400">
-            <i class="fas fa-exclamation-triangle text-3xl mb-2"></i>
-            <p>Failed to load parking slots. Please retry.</p>
+          <div class="col-span-full py-12 text-center text-rose-400">
+            <p class="text-sm font-medium">Unable to load parking bays. Please refresh.</p>
           </div>
         `;
       }
@@ -108,41 +107,43 @@ const SlotsModule = {
     if (!banner) return;
 
     banner.innerHTML = `
-      <div class="glass-card rounded-xl p-5 border border-gray-700/60 shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div class="surface-card p-6 flex flex-col md:flex-row md:items-center justify-between gap-5">
         <div>
-          <div class="flex items-center gap-3">
-            <h3 class="text-xl font-bold text-white">${loc.name}</h3>
-            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-900/60 text-blue-300 border border-blue-700">
+          <div class="flex items-center gap-2.5">
+            <h3 class="text-lg font-semibold text-neutral-100">${loc.name}</h3>
+            <span class="px-2 py-0.5 rounded text-xs font-mono text-neutral-400 bg-neutral-800/80 border border-neutral-700/60">
               ${loc.code}
             </span>
           </div>
-          <p class="text-sm text-gray-400 mt-1">
-            <i class="fas fa-map-marker-alt text-red-400 mr-1.5"></i> ${loc.address}, ${loc.city}
-            <span class="mx-2">•</span>
-            <i class="fas fa-clock text-blue-400 mr-1.5"></i> ${loc.operatingHours || '24/7 Open'}
+          <p class="text-xs text-neutral-400 mt-1">
+            <i class="fas fa-location-dot text-neutral-500 mr-1.5"></i>${loc.address}, ${loc.city}
+            <span class="mx-2 text-neutral-600">/</span>
+            <i class="fas fa-clock text-neutral-500 mr-1.5"></i>${loc.operatingHours || '24/7'}
           </p>
-          <div class="flex flex-wrap gap-1.5 mt-2.5">
+          <div class="flex flex-wrap gap-1.5 mt-3">
             ${(loc.amenities || [])
               .map(
                 (a) =>
-                  `<span class="text-xs px-2 py-0.5 bg-gray-800 text-gray-300 rounded border border-gray-700"><i class="fas fa-check text-green-400 mr-1"></i>${a}</span>`
+                  `<span class="text-[11px] px-2 py-0.5 bg-neutral-900 text-neutral-300 rounded border border-neutral-800">${a}</span>`
               )
               .join('')}
           </div>
         </div>
 
-        <div class="flex items-center gap-4 bg-gray-900/80 p-3.5 rounded-xl border border-gray-700">
-          <div class="text-center px-3 border-r border-gray-700">
-            <span class="text-xs text-gray-400 uppercase tracking-wider block">Available</span>
-            <span class="text-2xl font-extrabold text-green-400">${loc.availableSlots || 0}</span>
+        <div class="flex items-center gap-6 bg-neutral-900/90 px-5 py-3.5 rounded-xl border border-neutral-800">
+          <div class="text-left">
+            <span class="text-[11px] text-neutral-500 block">Available</span>
+            <span class="text-2xl font-semibold text-emerald-400 font-mono">${loc.availableSlots || 0}</span>
           </div>
-          <div class="text-center px-3 border-r border-gray-700">
-            <span class="text-xs text-gray-400 uppercase tracking-wider block">Occupied</span>
-            <span class="text-2xl font-extrabold text-red-400">${loc.occupiedSlots || 0}</span>
+          <div class="h-8 w-px bg-neutral-800"></div>
+          <div class="text-left">
+            <span class="text-[11px] text-neutral-500 block">Occupied</span>
+            <span class="text-2xl font-semibold text-rose-400 font-mono">${loc.occupiedSlots || 0}</span>
           </div>
-          <div class="text-center px-3">
-            <span class="text-xs text-gray-400 uppercase tracking-wider block">Base Rate</span>
-            <span class="text-2xl font-extrabold text-blue-400">₹${loc.baseRate}/hr</span>
+          <div class="h-8 w-px bg-neutral-800"></div>
+          <div class="text-left">
+            <span class="text-[11px] text-neutral-500 block">Hourly rate</span>
+            <span class="text-2xl font-semibold text-neutral-100 font-mono">₹${loc.baseRate}</span>
           </div>
         </div>
       </div>
@@ -157,7 +158,7 @@ const SlotsModule = {
     const currentVal = floorSelect.value;
 
     floorSelect.innerHTML =
-      '<option value="">All Floors / Levels</option>' +
+      '<option value="">All floors</option>' +
       floors.map((f) => `<option value="${f}">${f}</option>`).join('');
 
     if (floors.includes(currentVal)) {
@@ -187,10 +188,9 @@ const SlotsModule = {
 
     if (filtered.length === 0) {
       grid.innerHTML = `
-        <div class="col-span-full py-16 text-center text-gray-400">
-          <i class="fas fa-car-tunnel text-4xl mb-3 text-gray-600"></i>
-          <h4 class="text-lg font-semibold text-gray-300">No Parking Slots Match Your Filter</h4>
-          <p class="text-sm mt-1">Try clearing or switching the vehicle type or status filters.</p>
+        <div class="col-span-full py-16 text-center text-neutral-500">
+          <p class="text-sm font-medium text-neutral-300">No bays matching current filters</p>
+          <p class="text-xs text-neutral-500 mt-1">Try resetting the vehicle type or status filter.</p>
         </div>
       `;
       return;
@@ -204,40 +204,15 @@ const SlotsModule = {
       car: 'fa-car',
       bike: 'fa-motorcycle',
       suv: 'fa-truck-pickup',
-      ev: 'fa-bolt text-yellow-400',
-      accessible: 'fa-wheelchair text-blue-400',
+      ev: 'fa-bolt',
+      accessible: 'fa-wheelchair',
     }[slot.vehicleType] || 'fa-car';
 
-    const statusBadge = {
-      available: {
-        bg: 'bg-emerald-950/80 border-emerald-600 text-emerald-400',
-        text: 'AVAILABLE',
-        icon: 'fa-circle-check',
-        actionText: 'Book Slot',
-      },
-      reserved: {
-        bg: 'bg-amber-950/80 border-amber-600 text-amber-400',
-        text: 'RESERVED',
-        icon: 'fa-clock',
-        actionText: 'Reserved',
-      },
-      occupied: {
-        bg: 'bg-rose-950/80 border-rose-600 text-rose-400',
-        text: 'OCCUPIED',
-        icon: 'fa-ban',
-        actionText: 'Occupied',
-      },
-      maintenance: {
-        bg: 'bg-slate-800 border-slate-600 text-slate-400',
-        text: 'MAINTENANCE',
-        icon: 'fa-wrench',
-        actionText: 'Disabled',
-      },
-    }[slot.status] || {
-      bg: 'bg-gray-800 text-gray-300',
-      text: slot.status,
-      icon: 'fa-circle',
-      actionText: 'Unavailable',
+    const statusLabels = {
+      available: 'Available',
+      reserved: 'Reserved',
+      occupied: 'Occupied',
+      maintenance: 'Maintenance',
     };
 
     const isAvailable = slot.status === 'available';
@@ -248,56 +223,54 @@ const SlotsModule = {
     return `
       <div 
         ${clickAttr}
-        class="parking-slot-card status-${slot.status} p-4 rounded-xl shadow border border-gray-700/60 transition-all flex flex-col justify-between h-48 select-none"
-        title="${isAvailable ? 'Click to book this parking slot' : `Slot is currently ${slot.status}`}"
+        class="parking-slot-card status-${slot.status}"
+        title="${isAvailable ? 'Click to reserve this bay' : `Bay is currently ${slot.status}`}"
       >
         <div class="flex items-start justify-between">
-          <div class="flex items-center gap-2">
-            <div class="w-9 h-9 rounded-lg bg-gray-900/80 border border-gray-700 flex items-center justify-center text-lg text-blue-400">
+          <div class="flex items-center gap-2.5">
+            <div class="w-7 h-7 rounded bg-neutral-900 border border-neutral-800 flex items-center justify-center text-xs text-neutral-400">
               <i class="fas ${vehicleIcon}"></i>
             </div>
             <div>
-              <span class="text-xs uppercase font-medium text-gray-400 tracking-wider">${slot.floor}</span>
-              <h4 class="text-lg font-black text-white leading-tight font-mono">${slot.slotNumber}</h4>
+              <h4 class="text-sm font-medium text-neutral-100 font-mono tracking-tight">${slot.slotNumber}</h4>
+              <span class="text-[11px] text-neutral-500 block leading-tight">${slot.floor}</span>
             </div>
           </div>
 
-          <span class="px-2 py-0.5 rounded text-[11px] font-bold border ${statusBadge.bg} flex items-center gap-1">
-            <i class="fas ${statusBadge.icon}"></i> ${statusBadge.text}
+          <span class="status-indicator status-badge ${slot.status}">
+            <span class="status-dot ${slot.status}"></span>
+            ${statusLabels[slot.status] || slot.status}
           </span>
         </div>
 
-        <!-- Middle indicators -->
         <div class="my-2 flex flex-wrap gap-1.5 items-center">
           ${
             slot.hasCharging
-              ? `<span class="text-[11px] px-2 py-0.5 rounded bg-emerald-950/70 text-emerald-300 border border-emerald-800 flex items-center gap-1"><i class="fas fa-charging-station text-yellow-400"></i> EV Charger</span>`
+              ? `<span class="text-[11px] px-2 py-0.5 rounded bg-neutral-900 text-neutral-300 border border-neutral-800"><i class="fas fa-bolt text-amber-400 mr-1"></i>EV</span>`
               : ''
           }
           ${
             slot.isAccessible
-              ? `<span class="text-[11px] px-2 py-0.5 rounded bg-blue-950/70 text-blue-300 border border-blue-800 flex items-center gap-1"><i class="fas fa-wheelchair"></i> Priority</span>`
+              ? `<span class="text-[11px] px-2 py-0.5 rounded bg-neutral-900 text-neutral-300 border border-neutral-800"><i class="fas fa-wheelchair text-blue-400 mr-1"></i>Priority</span>`
               : ''
           }
-          <span class="text-[11px] px-2 py-0.5 rounded bg-gray-800 text-gray-400 border border-gray-700 capitalize">
+          <span class="text-[11px] px-2 py-0.5 rounded bg-neutral-900 text-neutral-400 border border-neutral-800 capitalize">
             ${slot.vehicleType}
           </span>
         </div>
 
-        <!-- Footer / Rate & Action -->
-        <div class="pt-2 border-t border-gray-800 flex items-center justify-between mt-auto">
+        <div class="pt-2.5 border-t border-neutral-800/80 flex items-center justify-between mt-auto">
           <div>
-            <span class="text-[11px] text-gray-400 block leading-none">Rate</span>
-            <span class="text-sm font-bold text-emerald-400">₹${slot.hourlyRate}<span class="text-xs font-normal text-gray-400">/hr</span></span>
+            <span class="text-xs font-mono font-medium text-neutral-200">₹${slot.hourlyRate}<span class="text-[11px] text-neutral-500 font-sans">/hr</span></span>
           </div>
 
           ${
             isAvailable
-              ? `<button class="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 active:scale-95 text-white font-semibold text-xs rounded-lg transition-colors flex items-center gap-1.5 shadow">
-                  <i class="fas fa-bolt"></i> ${statusBadge.actionText}
+              ? `<button class="px-2.5 py-1 rounded text-xs font-medium bg-neutral-100 text-neutral-950 hover:bg-white active:scale-95 transition-all">
+                  Reserve
                 </button>`
-              : `<span class="text-xs font-medium text-gray-500 uppercase tracking-wider flex items-center gap-1">
-                  <i class="fas fa-lock"></i> Locked
+              : `<span class="text-xs text-neutral-500">
+                  <i class="fas fa-lock text-[10px] mr-1"></i>Locked
                 </span>`
           }
         </div>

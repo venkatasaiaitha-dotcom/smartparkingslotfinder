@@ -1,188 +1,284 @@
-/* Custom Smart Parking Stylesheet */
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+/* 
+ * SmartPark 360 - Clean Architectural Design System
+ * Inspired by the 'unslop' principles: quiet chrome, one deliberate accent,
+ * 4px rhythmic spacing scale, hairline depth, and content-rich focus.
+ */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
 :root {
-  --primary-color: #2563eb;
-  --primary-dark: #1d4ed8;
-  --secondary-color: #0f172a;
-  --accent-color: #10b981;
-  --warning-color: #f59e0b;
-  --danger-color: #ef4444;
-  --available-color: #10b981;
-  --reserved-color: #f59e0b;
-  --occupied-color: #ef4444;
-  --maintenance-color: #64748b;
+  /* Graphite/Ink dark ramp */
+  --bg-deep: #0c0d10;
+  --bg-page: #111216;
+  --bg-surface: #171820;
+  --bg-surface-raised: #1f212b;
+  --bg-surface-hover: #262835;
+
+  /* Hairlines */
+  --border-hairline: rgba(255, 255, 255, 0.07);
+  --border-subtle: rgba(255, 255, 255, 0.12);
+  --border-focus: rgba(99, 102, 241, 0.6);
+
+  /* Typography roles */
+  --text-primary: #ededed;
+  --text-secondary: #a1a1a8;
+  --text-muted: #6e707d;
+
+  /* Accent (Cobalt / Indigo) */
+  --accent: #3b82f6;
+  --accent-hover: #2563eb;
+  --accent-subtle: rgba(59, 130, 246, 0.12);
+
+  /* Semantic status (toned down) */
+  --status-available: #34d399;
+  --status-available-bg: rgba(52, 211, 153, 0.08);
+  --status-available-border: rgba(52, 211, 153, 0.25);
+
+  --status-reserved: #f59e0b;
+  --status-reserved-bg: rgba(245, 158, 11, 0.08);
+  --status-reserved-border: rgba(245, 158, 11, 0.25);
+
+  --status-occupied: #f87171;
+  --status-occupied-bg: rgba(248, 113, 113, 0.08);
+  --status-occupied-border: rgba(248, 113, 113, 0.25);
+
+  --status-maintenance: #71717a;
+  --status-maintenance-bg: rgba(113, 113, 122, 0.08);
+  --status-maintenance-border: rgba(113, 113, 122, 0.25);
+
+  /* Transitions */
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-quick: 140ms;
+  --duration-normal: 220ms;
+}
+
+/* Base setup */
+*, *::before, *::after {
+  box-sizing: border-box;
 }
 
 body {
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  background-color: #0b0f19;
-  color: #f1f5f9;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 code, pre, .font-mono {
   font-family: 'JetBrains Mono', monospace;
+  letter-spacing: -0.02em;
 }
 
-/* Custom scrollbars */
+/* Scrollbars */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #111827;
+  background: var(--bg-deep);
 }
 ::-webkit-scrollbar-thumb {
-  background: #374151;
-  border-radius: 4px;
+  background: #2b2d3a;
+  border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #4b5563;
+  background: #3c3f50;
 }
 
-/* Glassmorphism backgrounds */
-.glass-panel {
-  background: rgba(17, 24, 39, 0.85);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+/* Structural Containers */
+.surface-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: 12px;
+  transition: border-color var(--duration-quick) var(--ease-standard),
+              background var(--duration-quick) var(--ease-standard);
 }
 
-.glass-card {
-  background: rgba(30, 41, 59, 0.7);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  transition: all 0.25s ease-in-out;
+.surface-card:hover {
+  border-color: var(--border-subtle);
 }
 
-.glass-card:hover {
-  border-color: rgba(59, 130, 246, 0.4);
-  transform: translateY(-2px);
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+.surface-deep {
+  background: var(--bg-deep);
+  border: 1px solid var(--border-hairline);
+  border-radius: 12px;
 }
 
-/* Map container */
-#map {
-  height: 480px;
-  width: 100%;
-  border-radius: 1rem;
-  z-index: 10;
+.surface-raised {
+  background: var(--bg-surface-raised);
+  border: 1px solid var(--border-hairline);
+  border-radius: 8px;
 }
 
-.leaflet-popup-content-wrapper {
-  background: #111827 !important;
-  color: #f9fafb !important;
-  border-radius: 0.75rem !important;
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
-  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5) !important;
+/* Interactive elements */
+button, input, select, textarea {
+  font-family: inherit;
+  transition: all var(--duration-quick) var(--ease-standard);
 }
 
-.leaflet-popup-tip {
-  background: #111827 !important;
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 1px var(--accent);
 }
 
-/* Parking Bay Slot Item Design */
+/* Navigation Segmented Control */
+.nav-tab-btn {
+  color: var(--text-secondary);
+  background: transparent;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: color var(--duration-quick) var(--ease-standard),
+              background var(--duration-quick) var(--ease-standard);
+}
+
+.nav-tab-btn:hover {
+  color: var(--text-primary);
+  background: var(--bg-surface-raised);
+}
+
+.nav-tab-btn.active, .nav-tab-btn[data-active="true"] {
+  color: #ffffff;
+  background: var(--bg-surface-hover);
+  border: 1px solid var(--border-subtle);
+}
+
+/* Parking Bay Card - Architectural & Clean */
 .parking-slot-card {
   position: relative;
-  background: #1e293b;
-  border-radius: 0.75rem;
-  border-left: 5px solid #64748b;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: 10px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 180px;
   cursor: pointer;
-  overflow: hidden;
-}
-
-.parking-slot-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  right: 0;
-  width: 3px;
-  border-right: 2px dashed rgba(255, 255, 255, 0.15);
+  user-select: none;
+  transition: transform var(--duration-quick) var(--ease-standard),
+              border-color var(--duration-quick) var(--ease-standard),
+              background var(--duration-quick) var(--ease-standard);
 }
 
 .parking-slot-card:hover {
-  transform: scale(1.03);
-  box-shadow: 0 12px 20px -5px rgba(0, 0, 0, 0.4);
+  transform: translateY(-2px);
+  border-color: var(--border-subtle);
 }
 
-/* Status variants */
+/* Status variants (restrained, no neon glows) */
 .parking-slot-card.status-available {
-  border-left-color: var(--available-color);
-  background: linear-gradient(145deg, #132420, #0f172a);
+  border-top: 3px solid var(--status-available);
 }
 .parking-slot-card.status-available:hover {
-  border-color: #10b981;
+  border-color: var(--status-available-border);
+  background: #191b24;
 }
 
 .parking-slot-card.status-reserved {
-  border-left-color: var(--reserved-color);
-  background: linear-gradient(145deg, #2b2011, #0f172a);
+  border-top: 3px solid var(--status-reserved);
 }
 
 .parking-slot-card.status-occupied {
-  border-left-color: var(--occupied-color);
-  background: linear-gradient(145deg, #2a1416, #0f172a);
+  border-top: 3px solid var(--status-occupied);
   cursor: not-allowed;
-  opacity: 0.85;
+  opacity: 0.75;
 }
 
 .parking-slot-card.status-maintenance {
-  border-left-color: var(--maintenance-color);
-  background: #1e293b;
+  border-top: 3px solid var(--status-maintenance);
   cursor: not-allowed;
-  opacity: 0.6;
+  opacity: 0.55;
 }
 
-/* Pulse animation for sensor activity */
-.sensor-pulse {
-  animation: pulse-ring 2s infinite;
+/* Status Dot Component */
+.status-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 4px;
+  letter-spacing: 0.01em;
 }
 
-@keyframes pulse-ring {
-  0% {
-    transform: scale(0.95);
-    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
-  }
-  70% {
-    transform: scale(1);
-    box-shadow: 0 0 0 8px rgba(16, 185, 129, 0);
-  }
-  100% {
-    transform: scale(0.95);
-    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
-  }
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  display: inline-block;
 }
 
-/* Ticket Design */
+.status-dot.available { background: var(--status-available); }
+.status-dot.reserved { background: var(--status-reserved); }
+.status-dot.occupied { background: var(--status-occupied); }
+.status-dot.maintenance { background: var(--status-maintenance); }
+
+.status-badge.available {
+  color: #34d399;
+  background: var(--status-available-bg);
+  border: 1px solid var(--status-available-border);
+}
+
+.status-badge.reserved {
+  color: #f59e0b;
+  background: var(--status-reserved-bg);
+  border: 1px solid var(--status-reserved-border);
+}
+
+.status-badge.occupied {
+  color: #f87171;
+  background: var(--status-occupied-bg);
+  border: 1px solid var(--status-occupied-border);
+}
+
+.status-badge.maintenance {
+  color: #a1a1aa;
+  background: var(--status-maintenance-bg);
+  border: 1px solid var(--status-maintenance-border);
+}
+
+/* Leaflet Map overrides */
+#map {
+  height: 480px;
+  width: 100%;
+  border-radius: 12px;
+  z-index: 10;
+  border: 1px solid var(--border-hairline);
+}
+
+.leaflet-popup-content-wrapper {
+  background: #16181f !important;
+  color: var(--text-primary) !important;
+  border-radius: 10px !important;
+  border: 1px solid var(--border-subtle) !important;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45) !important;
+  padding: 4px !important;
+}
+
+.leaflet-popup-tip {
+  background: #16181f !important;
+}
+
+/* Printable Clean Ticket */
 .ticket-container {
   background: #ffffff;
-  color: #111827;
-  border-radius: 1rem;
-  border: 2px dashed #94a3b8;
+  color: #0f172a;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
   position: relative;
-  overflow: hidden;
+  padding: 24px;
 }
 
-.ticket-container::before,
-.ticket-container::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  width: 24px;
-  height: 24px;
-  background: #0f172a;
-  border-radius: 50%;
-}
-.ticket-container::before {
-  left: -12px;
-}
-.ticket-container::after {
-  right: -12px;
-}
-
-/* Print styles for booking pass */
 @media print {
   body * {
     visibility: hidden;

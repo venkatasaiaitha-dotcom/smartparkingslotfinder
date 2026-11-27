@@ -1,6 +1,6 @@
 /**
- * Map View Module (Leaflet.js & OpenStreetMap)
- * Renders interactive parking facility map with real-time occupancy markers
+ * Map Module - Unslopped Design
+ * Interactive Leaflet GPS map with quiet chrome and clear capacity indicators
  */
 
 let parkingMap = null;
@@ -16,7 +16,7 @@ const MapModule = {
       scrollWheelZoom: true,
     }).setView([17.435, 78.40], 12);
 
-    // OpenStreetMap dark / modern tile layer
+    // OpenStreetMap tile layer
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
       maxZoom: 19,
@@ -24,13 +24,11 @@ const MapModule = {
 
     markersLayer = L.layerGroup().addTo(parkingMap);
 
-    // Initial load of markers
     this.loadLocationsOnMap();
 
-    // Fix map render sizing on tab display
     setTimeout(() => {
       parkingMap.invalidateSize();
-    }, 400);
+    }, 300);
   },
 
   async loadLocationsOnMap(filterText = '') {
@@ -55,74 +53,70 @@ const MapModule = {
         if (!lat || !lng) return;
 
         const isAvailable = loc.availableSlots > 0;
-        const markerColor = loc.availableSlots > 4 ? '#10b981' : loc.availableSlots > 0 ? '#f59e0b' : '#ef4444';
+        const markerBg = loc.availableSlots > 4 ? '#10b981' : loc.availableSlots > 0 ? '#f59e0b' : '#ef4444';
 
-        // Custom HTML Marker Icon
+        // Clean circular marker with high contrast inner number
         const customIcon = L.divIcon({
           className: 'custom-map-pin',
           html: `
             <div style="
-              background-color: ${markerColor};
-              width: 36px;
-              height: 36px;
-              border-radius: 50% 50% 50% 0;
-              transform: rotate(-45deg);
+              background-color: #171820;
+              width: 32px;
+              height: 32px;
+              border-radius: 50%;
               display: flex;
               align-items: center;
               justify-content: center;
-              border: 3px solid #ffffff;
-              box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+              border: 2px solid ${markerBg};
+              box-shadow: 0 4px 12px rgba(0,0,0,0.5);
               cursor: pointer;
             ">
               <span style="
-                transform: rotate(45deg);
                 color: #ffffff;
-                font-weight: 800;
-                font-size: 13px;
-                font-family: sans-serif;
+                font-weight: 600;
+                font-size: 11px;
+                font-family: 'JetBrains Mono', monospace;
               ">${loc.availableSlots}</span>
             </div>
           `,
-          iconSize: [36, 36],
-          iconAnchor: [18, 36],
-          popupAnchor: [0, -36],
+          iconSize: [32, 32],
+          iconAnchor: [16, 16],
+          popupAnchor: [0, -18],
         });
 
         const popupContent = `
-          <div style="min-width: 240px; padding: 4px;">
-            <div style="font-weight: 700; font-size: 15px; margin-bottom: 4px; color: #60a5fa;">
+          <div style="min-width: 220px; padding: 4px; font-family: 'Inter', sans-serif;">
+            <div style="font-weight: 600; font-size: 14px; margin-bottom: 2px; color: #f4f4f6;">
               ${loc.name}
             </div>
-            <div style="font-size: 12px; color: #9ca3af; margin-bottom: 8px;">
-              <i class="fas fa-map-marker-alt text-red-400 mr-1"></i> ${loc.address}, ${loc.city}
+            <div style="font-size: 12px; color: #a1a1a8; margin-bottom: 10px;">
+              ${loc.address}, ${loc.city}
             </div>
             
-            <div style="display: flex; justify-content: space-between; align-items: center; background: #1f2937; padding: 6px 10px; border-radius: 6px; margin-bottom: 8px;">
-              <span style="font-size: 12px; color: #d1d5db;">Available Slots:</span>
-              <span style="font-weight: 700; color: ${markerColor}; font-size: 14px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; background: #1f212b; padding: 6px 10px; border-radius: 6px; margin-bottom: 10px; border: 1px solid rgba(255,255,255,0.06);">
+              <span style="font-size: 11px; color: #a1a1a8;">Available bays</span>
+              <span style="font-weight: 600; color: ${markerBg}; font-size: 13px; font-family: 'JetBrains Mono', monospace;">
                 ${loc.availableSlots} / ${loc.totalSlots}
               </span>
             </div>
 
-            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px; margin-bottom: 10px; color: #9ca3af;">
-              <span>Base Rate: <strong style="color: #34d399;">₹${loc.baseRate}/hr</strong></span>
-              <span><i class="fas fa-clock text-blue-400"></i> ${loc.operatingHours || '24/7'}</span>
+            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11px; margin-bottom: 12px; color: #717482;">
+              <span>Rate: <strong style="color: #f4f4f6; font-family: 'JetBrains Mono';">₹${loc.baseRate}/hr</strong></span>
+              <span>${loc.operatingHours || '24/7'}</span>
             </div>
 
             <div style="display: flex; gap: 6px;">
               <button 
                 onclick="SlotsModule.selectLocationAndNavigate('${loc._id}')" 
-                style="flex: 1; background: #2563eb; color: #fff; padding: 6px 10px; border-radius: 6px; font-weight: 600; font-size: 12px; border: none; cursor: pointer; transition: background 0.2s;"
-                onmouseover="this.style.background='#1d4ed8'"
-                onmouseout="this.style.background='#2563eb'">
-                <i class="fas fa-parking mr-1"></i> View Slots & Book
+                style="flex: 1; background: #ededed; color: #0c0d10; padding: 6px 10px; border-radius: 6px; font-weight: 500; font-size: 12px; border: none; cursor: pointer;">
+                View bays
               </button>
               <a 
                 href="https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}" 
                 target="_blank" 
-                style="background: #374151; color: #e5e7eb; padding: 6px 10px; border-radius: 6px; font-size: 12px; text-decoration: none; display: flex; align-items: center;"
-                title="Get Directions in Google Maps">
-                <i class="fas fa-directions"></i>
+                style="background: #262835; color: #ededed; padding: 6px 10px; border-radius: 6px; font-size: 12px; text-decoration: none; display: flex; align-items: center;"
+                title="Directions">
+                <i class="fas fa-location-arrow"></i>
               </a>
             </div>
           </div>
@@ -134,7 +128,7 @@ const MapModule = {
 
       if (filtered.length > 0 && parkingMap) {
         const bounds = filtered.map((l) => [l.coordinates.lat, l.coordinates.lng]);
-        parkingMap.fitBounds(bounds, { padding: [40, 40], maxZoom: 14 });
+        parkingMap.fitBounds(bounds, { padding: [36, 36], maxZoom: 14 });
       }
     } catch (error) {
       console.error('Failed to load map locations:', error);

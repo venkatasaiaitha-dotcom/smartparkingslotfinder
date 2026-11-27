@@ -1,6 +1,6 @@
 /**
- * Admin Module
- * Provides Full Administration, KPI Analytics, Slot & Location CRUD, and Sensor Simulation
+ * Admin Module - Unslopped Design
+ * Clean KPI metrics, bay & facility inventory management, and technical sensor console
  */
 
 const AdminModule = {
@@ -31,24 +31,21 @@ const AdminModule = {
     const user = API.getCurrentUser();
     if (!user || user.role !== 'admin') {
       container.innerHTML = `
-        <div class="p-10 text-center glass-card rounded-2xl border border-red-800/60 max-w-lg mx-auto">
-          <div class="w-16 h-16 rounded-full bg-red-950/80 border border-red-700 flex items-center justify-center mx-auto mb-4 text-2xl text-red-400">
-            <i class="fas fa-shield-alt"></i>
-          </div>
-          <h3 class="text-xl font-extrabold text-white">Admin Privileges Required</h3>
-          <p class="text-sm text-gray-400 mt-2 mb-6">
-            The Admin Panel is protected by JWT role-based access control. You must be authenticated as an Administrator to manage parking slots and view analytics.
+        <div class="p-12 text-center surface-card max-w-md mx-auto">
+          <h3 class="text-base font-semibold text-neutral-100">Administrator access required</h3>
+          <p class="text-xs text-neutral-400 mt-2 mb-6">
+            This console is protected by role-based access control. Please sign in with administrator credentials.
           </p>
           <div class="flex flex-col gap-2.5">
             <button 
               onclick="App.quickDemoLogin('admin@smartparking.com', 'admin123')" 
-              class="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm rounded-xl transition shadow flex items-center justify-center gap-2">
-              <i class="fas fa-user-shield"></i> Log In as Demo Admin (1-Click)
+              class="px-4 py-2.5 bg-neutral-100 hover:bg-white text-neutral-950 font-medium text-xs rounded-md transition">
+              Sign in as Demo Administrator
             </button>
             <button 
               onclick="App.openAuthModal('login')" 
-              class="px-5 py-2.5 bg-gray-800 hover:bg-gray-700 text-gray-300 font-semibold text-sm rounded-xl border border-gray-700">
-              Log In with Existing Credentials
+              class="px-4 py-2 bg-neutral-800 hover:bg-neutral-700 text-neutral-300 font-medium text-xs rounded-md border border-neutral-700">
+              Sign in with existing credentials
             </button>
           </div>
         </div>
@@ -56,7 +53,6 @@ const AdminModule = {
       return;
     }
 
-    // Render Admin Shell if authenticated
     await this.renderAdminShell();
     await this.refreshAdminStats();
     await this.loadAdminLocations();
@@ -67,84 +63,84 @@ const AdminModule = {
   async renderAdminShell() {
     const container = document.getElementById('adminPanelContainer');
     container.innerHTML = `
-      <!-- KPI Metrics Cards -->
-      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-6" id="adminKpis">
-        <div class="glass-card p-4 rounded-xl border border-gray-800 text-center">
-          <span class="text-xs text-gray-400 uppercase font-semibold">Total Revenue</span>
-          <h3 class="text-2xl font-black text-emerald-400 mt-1" id="kpiRevenue">₹0</h3>
+      <!-- KPI Metrics -->
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 mb-6" id="adminKpis">
+        <div class="surface-card p-4">
+          <span class="text-xs text-neutral-500 block">Total revenue</span>
+          <h3 class="text-xl font-medium text-neutral-100 font-mono mt-1" id="kpiRevenue">₹0</h3>
         </div>
-        <div class="glass-card p-4 rounded-xl border border-gray-800 text-center">
-          <span class="text-xs text-gray-400 uppercase font-semibold">Occupancy</span>
-          <h3 class="text-2xl font-black text-amber-400 mt-1" id="kpiOccupancy">0%</h3>
+        <div class="surface-card p-4">
+          <span class="text-xs text-neutral-500 block">Occupancy</span>
+          <h3 class="text-xl font-medium text-neutral-100 font-mono mt-1" id="kpiOccupancy">0%</h3>
         </div>
-        <div class="glass-card p-4 rounded-xl border border-gray-800 text-center">
-          <span class="text-xs text-gray-400 uppercase font-semibold">Total Slots</span>
-          <h3 class="text-2xl font-black text-blue-400 mt-1" id="kpiTotalSlots">0</h3>
+        <div class="surface-card p-4">
+          <span class="text-xs text-neutral-500 block">Total bays</span>
+          <h3 class="text-xl font-medium text-neutral-100 font-mono mt-1" id="kpiTotalSlots">0</h3>
         </div>
-        <div class="glass-card p-4 rounded-xl border border-gray-800 text-center">
-          <span class="text-xs text-gray-400 uppercase font-semibold">Available</span>
-          <h3 class="text-2xl font-black text-green-400 mt-1" id="kpiAvailable">0</h3>
+        <div class="surface-card p-4">
+          <span class="text-xs text-neutral-500 block">Available</span>
+          <h3 class="text-xl font-medium text-emerald-400 font-mono mt-1" id="kpiAvailable">0</h3>
         </div>
-        <div class="glass-card p-4 rounded-xl border border-gray-800 text-center">
-          <span class="text-xs text-gray-400 uppercase font-semibold">Occupied</span>
-          <h3 class="text-2xl font-black text-red-400 mt-1" id="kpiOccupied">0</h3>
+        <div class="surface-card p-4">
+          <span class="text-xs text-neutral-500 block">Occupied</span>
+          <h3 class="text-xl font-medium text-rose-400 font-mono mt-1" id="kpiOccupied">0</h3>
         </div>
-        <div class="glass-card p-4 rounded-xl border border-gray-800 text-center">
-          <span class="text-xs text-gray-400 uppercase font-semibold">Total Bookings</span>
-          <h3 class="text-2xl font-black text-purple-400 mt-1" id="kpiBookings">0</h3>
+        <div class="surface-card p-4">
+          <span class="text-xs text-neutral-500 block">Reservations</span>
+          <h3 class="text-xl font-medium text-neutral-100 font-mono mt-1" id="kpiBookings">0</h3>
         </div>
       </div>
 
-      <!-- Action Bar -->
-      <div class="flex flex-wrap items-center justify-between gap-3 mb-6 bg-gray-900/60 p-4 rounded-xl border border-gray-800">
-        <div class="flex items-center gap-2">
-          <button onclick="AdminModule.switchAdminSubtab('adminSlotsTab')" id="btnTabSlots" class="px-4 py-2 rounded-lg font-bold text-xs bg-blue-600 text-white shadow">
-            <i class="fas fa-th mr-1.5"></i> Manage Slots (CRUD)
+      <!-- Action & Subtab Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5 p-2 rounded-xl bg-neutral-900 border border-neutral-800">
+        <div class="flex items-center gap-1">
+          <button onclick="AdminModule.switchAdminSubtab('adminSlotsTab')" id="btnTabSlots" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-neutral-800 text-neutral-100 border border-neutral-700">
+            Bays inventory
           </button>
-          <button onclick="AdminModule.switchAdminSubtab('adminLocationsTab')" id="btnTabLocations" class="px-4 py-2 rounded-lg font-bold text-xs bg-gray-800 text-gray-300 hover:bg-gray-700">
-            <i class="fas fa-map-marked-alt mr-1.5"></i> Parking Locations
+          <button onclick="AdminModule.switchAdminSubtab('adminLocationsTab')" id="btnTabLocations" class="px-3 py-1.5 rounded-lg text-xs font-medium text-neutral-400 hover:text-neutral-200">
+            Facilities
           </button>
-          <button onclick="AdminModule.switchAdminSubtab('adminBookingsTab')" id="btnTabBookings" class="px-4 py-2 rounded-lg font-bold text-xs bg-gray-800 text-gray-300 hover:bg-gray-700">
-            <i class="fas fa-clipboard-list mr-1.5"></i> All Bookings
+          <button onclick="AdminModule.switchAdminSubtab('adminBookingsTab')" id="btnTabBookings" class="px-3 py-1.5 rounded-lg text-xs font-medium text-neutral-400 hover:text-neutral-200">
+            All reservations
           </button>
-          <button onclick="AdminModule.switchAdminSubtab('adminSimulatorTab')" id="btnTabSimulator" class="px-4 py-2 rounded-lg font-bold text-xs bg-gray-800 text-gray-300 hover:bg-gray-700">
-            <i class="fas fa-microchip mr-1.5 text-yellow-400"></i> IoT Sensor Simulator
+          <button onclick="AdminModule.switchAdminSubtab('adminSimulatorTab')" id="btnTabSimulator" class="px-3 py-1.5 rounded-lg text-xs font-medium text-neutral-400 hover:text-neutral-200">
+            IoT sensor console
           </button>
         </div>
 
         <div class="flex items-center gap-2">
-          <button onclick="AdminModule.openAddSlotModal()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-lg shadow">
-            <i class="fas fa-plus mr-1"></i> Add Slot (POST)
+          <button onclick="AdminModule.openAddSlotModal()" class="px-3 py-1.5 bg-neutral-100 hover:bg-white text-neutral-950 text-xs font-medium rounded-lg">
+            Add bay
           </button>
-          <button onclick="AdminModule.openAddLocationModal()" class="px-3.5 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold rounded-lg shadow">
-            <i class="fas fa-plus mr-1"></i> Add Location (POST)
+          <button onclick="AdminModule.openAddLocationModal()" class="px-3 py-1.5 bg-neutral-800 hover:bg-neutral-700 text-neutral-200 text-xs font-medium rounded-lg border border-neutral-700">
+            Add facility
           </button>
         </div>
       </div>
 
       <!-- Subtab 1: Manage Slots -->
       <div id="adminSlotsTab" class="admin-subtab">
-        <div class="glass-card rounded-xl border border-gray-800 overflow-hidden">
-          <div class="p-4 border-b border-gray-800 flex items-center justify-between">
-            <h4 class="font-bold text-white text-base">Parking Slots Inventory</h4>
-            <span class="text-xs text-gray-400">Toggle slot status (PUT) or delete (DELETE)</span>
+        <div class="surface-card overflow-hidden">
+          <div class="px-5 py-4 border-b border-neutral-800/80 flex items-center justify-between">
+            <h4 class="font-medium text-neutral-100 text-sm">Parking bays inventory</h4>
+            <span class="text-xs text-neutral-500">Live hardware sensor status and bay override</span>
           </div>
           <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm text-gray-300">
-              <thead class="bg-gray-900/90 text-xs uppercase text-gray-400 font-semibold border-b border-gray-800">
+            <table class="w-full text-left text-xs text-neutral-300">
+              <thead class="bg-neutral-900/80 text-neutral-400 font-medium border-b border-neutral-800">
                 <tr>
-                  <th class="p-3">Slot #</th>
-                  <th class="p-3">Location</th>
-                  <th class="p-3">Floor</th>
-                  <th class="p-3">Type</th>
-                  <th class="p-3">Rate</th>
-                  <th class="p-3">Status</th>
-                  <th class="p-3">Sensor</th>
-                  <th class="p-3 text-right">Actions</th>
+                  <th class="p-3 font-medium">Bay</th>
+                  <th class="p-3 font-medium">Facility</th>
+                  <th class="p-3 font-medium">Floor</th>
+                  <th class="p-3 font-medium">Type</th>
+                  <th class="p-3 font-medium">Rate</th>
+                  <th class="p-3 font-medium">Status</th>
+                  <th class="p-3 font-medium">Sensor</th>
+                  <th class="p-3 text-right font-medium">Actions</th>
                 </tr>
               </thead>
-              <tbody id="adminSlotsTableBody" class="divide-y divide-gray-800/60">
-                <tr><td colspan="8" class="p-6 text-center text-gray-500">Loading slots...</td></tr>
+              <tbody id="adminSlotsTableBody" class="divide-y divide-neutral-800/60 font-mono">
+                <tr><td colspan="8" class="p-6 text-center text-neutral-500 font-sans">Loading bays...</td></tr>
               </tbody>
             </table>
           </div>
@@ -153,26 +149,26 @@ const AdminModule = {
 
       <!-- Subtab 2: Manage Locations -->
       <div id="adminLocationsTab" class="admin-subtab hidden">
-        <div class="glass-card rounded-xl border border-gray-800 overflow-hidden">
-          <div class="p-4 border-b border-gray-800 flex items-center justify-between">
-            <h4 class="font-bold text-white text-base">Parking Facilities</h4>
-            <span class="text-xs text-gray-400">Locations mapped on OpenStreetMap</span>
+        <div class="surface-card overflow-hidden">
+          <div class="px-5 py-4 border-b border-neutral-800/80 flex items-center justify-between">
+            <h4 class="font-medium text-neutral-100 text-sm">Parking facilities</h4>
+            <span class="text-xs text-neutral-500">Geographic coordinates mapped to OpenStreetMap</span>
           </div>
           <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm text-gray-300">
-              <thead class="bg-gray-900/90 text-xs uppercase text-gray-400 font-semibold border-b border-gray-800">
+            <table class="w-full text-left text-xs text-neutral-300">
+              <thead class="bg-neutral-900/80 text-neutral-400 font-medium border-b border-neutral-800">
                 <tr>
-                  <th class="p-3">Code</th>
-                  <th class="p-3">Name</th>
-                  <th class="p-3">Address & City</th>
-                  <th class="p-3">Coordinates (Lat, Lng)</th>
-                  <th class="p-3">Capacity</th>
-                  <th class="p-3">Rate/hr</th>
-                  <th class="p-3 text-right">Actions</th>
+                  <th class="p-3 font-medium">Code</th>
+                  <th class="p-3 font-medium">Name</th>
+                  <th class="p-3 font-medium">Address & city</th>
+                  <th class="p-3 font-medium">Coordinates</th>
+                  <th class="p-3 font-medium">Capacity</th>
+                  <th class="p-3 font-medium">Base rate</th>
+                  <th class="p-3 text-right font-medium">Actions</th>
                 </tr>
               </thead>
-              <tbody id="adminLocationsTableBody" class="divide-y divide-gray-800/60">
-                <tr><td colspan="7" class="p-6 text-center text-gray-500">Loading locations...</td></tr>
+              <tbody id="adminLocationsTableBody" class="divide-y divide-neutral-800/60">
+                <tr><td colspan="7" class="p-6 text-center text-neutral-500">Loading facilities...</td></tr>
               </tbody>
             </table>
           </div>
@@ -181,69 +177,62 @@ const AdminModule = {
 
       <!-- Subtab 3: All Bookings -->
       <div id="adminBookingsTab" class="admin-subtab hidden">
-        <div class="glass-card rounded-xl border border-gray-800 overflow-hidden">
-          <div class="p-4 border-b border-gray-800 flex items-center justify-between">
-            <h4 class="font-bold text-white text-base">All Driver Bookings</h4>
-            <span class="text-xs text-gray-400">System-wide reservation registry</span>
+        <div class="surface-card overflow-hidden">
+          <div class="px-5 py-4 border-b border-neutral-800/80 flex items-center justify-between">
+            <h4 class="font-medium text-neutral-100 text-sm">All driver reservations</h4>
+            <span class="text-xs text-neutral-500">System registry across all facilities</span>
           </div>
           <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm text-gray-300">
-              <thead class="bg-gray-900/90 text-xs uppercase text-gray-400 font-semibold border-b border-gray-800">
+            <table class="w-full text-left text-xs text-neutral-300">
+              <thead class="bg-neutral-900/80 text-neutral-400 font-medium border-b border-neutral-800">
                 <tr>
-                  <th class="p-3">Booking ID</th>
-                  <th class="p-3">User & Driver</th>
-                  <th class="p-3">Vehicle</th>
-                  <th class="p-3">Slot & Location</th>
-                  <th class="p-3">Amount</th>
-                  <th class="p-3">Status</th>
-                  <th class="p-3 text-right">Action</th>
+                  <th class="p-3 font-medium">Permit ID</th>
+                  <th class="p-3 font-medium">Driver</th>
+                  <th class="p-3 font-medium">Vehicle</th>
+                  <th class="p-3 font-medium">Bay & facility</th>
+                  <th class="p-3 font-medium">Amount</th>
+                  <th class="p-3 font-medium">Status</th>
+                  <th class="p-3 text-right font-medium">Action</th>
                 </tr>
               </thead>
-              <tbody id="adminBookingsTableBody" class="divide-y divide-gray-800/60">
-                <tr><td colspan="7" class="p-6 text-center text-gray-500">Loading bookings...</td></tr>
+              <tbody id="adminBookingsTableBody" class="divide-y divide-neutral-800/60 font-mono">
+                <tr><td colspan="7" class="p-6 text-center text-neutral-500 font-sans">Loading reservations...</td></tr>
               </tbody>
             </table>
           </div>
         </div>
       </div>
 
-      <!-- Subtab 4: IoT Hardware Sensor Simulator -->
+      <!-- Subtab 4: IoT Sensor Console -->
       <div id="adminSimulatorTab" class="admin-subtab hidden">
-        <div class="glass-card p-6 rounded-xl border border-gray-800 max-w-2xl mx-auto">
-          <div class="flex items-center gap-3 mb-4">
-            <div class="w-10 h-10 rounded-lg bg-yellow-500/20 text-yellow-400 border border-yellow-500/40 flex items-center justify-center text-xl">
-              <i class="fas fa-microchip"></i>
-            </div>
-            <div>
-              <h4 class="font-bold text-white text-base">IoT Ultrasonic Parking Sensor Simulator</h4>
-              <p class="text-xs text-gray-400">Simulate physical embedded ground sensors detecting vehicles in real-time.</p>
-            </div>
+        <div class="surface-card p-6 max-w-xl mx-auto">
+          <div class="mb-4">
+            <h4 class="font-medium text-neutral-100 text-sm">IoT Ultrasonic Sensor Console</h4>
+            <p class="text-xs text-neutral-500 mt-0.5">Simulate embedded ground sensor events in real time.</p>
           </div>
 
           <div class="space-y-4">
             <div>
-              <label class="block text-xs font-semibold text-gray-300 uppercase mb-1">Select Target Parking Slot</label>
-              <select id="sensorSlotSelect" class="w-full bg-gray-900 border border-gray-700 rounded-lg p-2.5 text-sm text-white focus:outline-none focus:border-blue-500">
-                <option value="">Select a slot to simulate...</option>
+              <label class="block text-xs font-medium text-neutral-400 mb-1">Target parking bay</label>
+              <select id="sensorSlotSelect" class="w-full bg-neutral-900 border border-neutral-800 rounded-lg p-2.5 text-xs text-neutral-200">
+                <option value="">Select bay...</option>
               </select>
             </div>
 
-            <div class="grid grid-cols-2 gap-4 pt-2">
-              <button onclick="AdminModule.triggerSensor('car_arrived')" class="p-4 rounded-xl bg-red-950/70 hover:bg-red-900/80 border border-red-700 text-red-200 text-left transition">
-                <i class="fas fa-car-side text-2xl text-red-400 mb-2 block"></i>
-                <div class="font-bold text-sm">Car Arrived & Parked</div>
-                <div class="text-[11px] text-gray-400">Sensor detects metal obstruction -> Marks slot OCCUPIED</div>
+            <div class="grid grid-cols-2 gap-3 pt-1">
+              <button onclick="AdminModule.triggerSensor('car_arrived')" class="p-3.5 rounded-lg bg-neutral-900 hover:bg-neutral-800/80 border border-neutral-800 text-left transition">
+                <div class="font-medium text-xs text-rose-400">Vehicle arrived</div>
+                <div class="text-[11px] text-neutral-500 mt-1">Obstruction detected -> Occupied</div>
               </button>
 
-              <button onclick="AdminModule.triggerSensor('car_departed')" class="p-4 rounded-xl bg-green-950/70 hover:bg-green-900/80 border border-green-700 text-green-200 text-left transition">
-                <i class="fas fa-sign-out-alt text-2xl text-green-400 mb-2 block"></i>
-                <div class="font-bold text-sm">Car Departed / Left</div>
-                <div class="text-[11px] text-gray-400">Ultrasonic beam clear -> Frees slot to AVAILABLE</div>
+              <button onclick="AdminModule.triggerSensor('car_departed')" class="p-3.5 rounded-lg bg-neutral-900 hover:bg-neutral-800/80 border border-neutral-800 text-left transition">
+                <div class="font-medium text-xs text-emerald-400">Vehicle departed</div>
+                <div class="text-[11px] text-neutral-500 mt-1">Beam clear -> Available</div>
               </button>
             </div>
 
-            <div id="sensorLog" class="p-3 bg-black/60 rounded-lg font-mono text-xs text-green-400 border border-gray-800 h-24 overflow-y-auto">
-              [IoT Sensor Daemon Ready. Awaiting sensor trigger...]
+            <div id="sensorLog" class="p-3 bg-neutral-950 rounded-lg font-mono text-[11px] text-neutral-400 border border-neutral-800 h-28 overflow-y-auto">
+              [Sensor daemon online. Ready for hardware event simulation.]
             </div>
           </div>
         </div>
@@ -259,7 +248,7 @@ const AdminModule = {
     ['btnTabSlots', 'btnTabLocations', 'btnTabBookings', 'btnTabSimulator'].forEach((b) => {
       const btn = document.getElementById(b);
       if (btn) {
-        btn.className = 'px-4 py-2 rounded-lg font-bold text-xs bg-gray-800 text-gray-300 hover:bg-gray-700';
+        btn.className = 'px-3 py-1.5 rounded-lg text-xs font-medium text-neutral-400 hover:text-neutral-200';
       }
     });
 
@@ -272,7 +261,7 @@ const AdminModule = {
 
     const activeBtn = document.getElementById(activeMap[tabId]);
     if (activeBtn) {
-      activeBtn.className = 'px-4 py-2 rounded-lg font-bold text-xs bg-blue-600 text-white shadow';
+      activeBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-medium bg-neutral-800 text-neutral-100 border border-neutral-700';
     }
   },
 
@@ -304,7 +293,7 @@ const AdminModule = {
 
       if (sensorSelect) {
         sensorSelect.innerHTML =
-          '<option value="">Select a slot to simulate...</option>' +
+          '<option value="">Select bay...</option>' +
           this.allSlots
             .map(
               (s) =>
@@ -317,44 +306,38 @@ const AdminModule = {
 
       tbody.innerHTML = this.allSlots
         .map((s) => {
-          const statusColors = {
-            available: 'text-green-400 bg-green-950/60 border-green-800',
-            reserved: 'text-amber-400 bg-amber-950/60 border-amber-800',
-            occupied: 'text-red-400 bg-red-950/60 border-red-800',
-            maintenance: 'text-gray-400 bg-gray-800 border-gray-700',
-          }[s.status] || 'text-gray-300';
-
           return `
-            <tr class="hover:bg-gray-800/40">
-              <td class="p-3 font-mono font-bold text-white">${s.slotNumber}</td>
-              <td class="p-3 text-xs text-gray-300">${s.location?.name || 'N/A'}</td>
-              <td class="p-3 text-xs text-gray-400">${s.floor}</td>
-              <td class="p-3 text-xs capitalize text-blue-300">${s.vehicleType}</td>
-              <td class="p-3 text-xs font-bold text-emerald-400">₹${s.hourlyRate}</td>
-              <td class="p-3">
-                <span class="px-2 py-0.5 rounded text-[11px] font-bold border ${statusColors} uppercase">
+            <tr class="hover:bg-neutral-800/30">
+              <td class="p-3 font-semibold text-neutral-200">${s.slotNumber}</td>
+              <td class="p-3 text-xs text-neutral-400 font-sans">${s.location?.name || 'N/A'}</td>
+              <td class="p-3 text-xs text-neutral-500 font-sans">${s.floor}</td>
+              <td class="p-3 text-xs capitalize text-neutral-300 font-sans">${s.vehicleType}</td>
+              <td class="p-3 text-xs text-neutral-200">₹${s.hourlyRate}</td>
+              <td class="p-3 font-sans">
+                <span class="status-indicator status-badge ${s.status}">
+                  <span class="status-dot ${s.status}"></span>
                   ${s.status}
                 </span>
               </td>
               <td class="p-3 text-xs font-mono">
                 ${
                   s.sensorStatus === 'detected'
-                    ? '<span class="text-red-400"><i class="fas fa-circle text-[8px] mr-1"></i>Detected</span>'
-                    : '<span class="text-green-400"><i class="fas fa-circle text-[8px] mr-1"></i>Empty</span>'
+                    ? '<span class="text-rose-400">Detected</span>'
+                    : '<span class="text-emerald-400">Empty</span>'
                 }
               </td>
-              <td class="p-3 text-right">
+              <td class="p-3 text-right font-sans">
                 <div class="flex items-center justify-end gap-1.5">
                   <button 
                     onclick="AdminModule.toggleSlot('${s._id}')" 
-                    title="Toggle slot status (PUT /api/slots/:id/toggle)"
-                    class="px-2.5 py-1 bg-amber-600/30 hover:bg-amber-600/60 text-amber-300 border border-amber-700 rounded text-xs font-semibold">
-                    <i class="fas fa-sync-alt mr-1"></i> Toggle (PUT)
+                    title="Toggle bay status"
+                    class="px-2 py-1 bg-neutral-800 hover:bg-neutral-700 text-neutral-300 border border-neutral-700 rounded text-xs">
+                    Toggle
                   </button>
                   <button 
                     onclick="AdminModule.deleteSlot('${s._id}')" 
-                    title="Delete slot (DELETE /api/slots/:id)"
-                    class="px-2 py-1 bg-rose-900/40 hover:bg-rose-900 text-rose-300 border border-rose-800 rounded text-xs">
+                    title="Delete bay"
+                    class="px-2 py-1 bg-neutral-900 hover:bg-rose-950 text-neutral-400 hover:text-rose-300 border border-neutral-800 rounded text-xs">
                     <i class="fas fa-trash-alt"></i>
                   </button>
                 </div>
@@ -380,19 +363,18 @@ const AdminModule = {
       tbody.innerHTML = this.allLocations
         .map((loc) => {
           return `
-            <tr class="hover:bg-gray-800/40">
-              <td class="p-3 font-mono font-bold text-blue-400">${loc.code}</td>
-              <td class="p-3 font-bold text-white text-sm">${loc.name}</td>
-              <td class="p-3 text-xs text-gray-400">${loc.address}, ${loc.city}</td>
-              <td class="p-3 text-xs font-mono text-gray-400">${loc.coordinates.lat.toFixed(4)}, ${loc.coordinates.lng.toFixed(4)}</td>
-              <td class="p-3 text-xs font-semibold text-gray-200">${loc.availableSlots} free / ${loc.totalSlots} total</td>
-              <td class="p-3 text-xs font-bold text-emerald-400">₹${loc.baseRate}</td>
+            <tr class="hover:bg-neutral-800/30">
+              <td class="p-3 font-mono text-neutral-300">${loc.code}</td>
+              <td class="p-3 font-medium text-neutral-100">${loc.name}</td>
+              <td class="p-3 text-xs text-neutral-400">${loc.address}, ${loc.city}</td>
+              <td class="p-3 text-xs font-mono text-neutral-500">${loc.coordinates.lat.toFixed(4)}, ${loc.coordinates.lng.toFixed(4)}</td>
+              <td class="p-3 text-xs text-neutral-300 font-mono">${loc.availableSlots} / ${loc.totalSlots}</td>
+              <td class="p-3 text-xs font-mono text-neutral-200">₹${loc.baseRate}</td>
               <td class="p-3 text-right">
                 <button 
                   onclick="AdminModule.deleteLocation('${loc._id}')" 
-                  title="Delete Location (DELETE /api/locations/:id)"
-                  class="px-2.5 py-1 bg-rose-900/40 hover:bg-rose-900 text-rose-300 border border-rose-800 rounded text-xs font-semibold">
-                  <i class="fas fa-trash-alt mr-1"></i> Delete
+                  class="px-2 py-1 bg-neutral-900 hover:bg-rose-950 text-neutral-400 hover:text-rose-300 border border-neutral-800 rounded text-xs">
+                  Delete
                 </button>
               </td>
             </tr>
@@ -415,40 +397,34 @@ const AdminModule = {
 
       tbody.innerHTML = bookings
         .map((b) => {
-          const statusBadges = {
-            confirmed: 'bg-blue-900/60 text-blue-300 border-blue-700',
-            checked_in: 'bg-emerald-900/60 text-emerald-300 border-emerald-700',
-            completed: 'bg-gray-800 text-gray-400 border-gray-700',
-            cancelled: 'bg-rose-900/60 text-rose-300 border-rose-700',
-          }[b.status] || 'bg-gray-800 text-gray-300';
-
           return `
-            <tr class="hover:bg-gray-800/40">
-              <td class="p-3 font-mono font-bold text-blue-300">${b.bookingCode}</td>
-              <td class="p-3 text-xs text-gray-200">
-                <strong>${b.driverName}</strong>
-                <span class="block text-gray-400 text-[11px]">${b.driverPhone}</span>
+            <tr class="hover:bg-neutral-800/30">
+              <td class="p-3 font-mono text-neutral-300">${b.bookingCode}</td>
+              <td class="p-3 text-xs font-sans text-neutral-200">
+                ${b.driverName}
+                <span class="block text-neutral-500 text-[11px] font-mono">${b.driverPhone}</span>
               </td>
-              <td class="p-3 font-mono font-bold text-xs text-white">${b.vehicleNumber}</td>
-              <td class="p-3 text-xs text-gray-300">
-                Slot: <strong class="text-emerald-400 font-mono">${b.slot?.slotNumber || 'N/A'}</strong>
-                <span class="block text-gray-400 text-[11px]">${b.location?.name || ''}</span>
+              <td class="p-3 font-mono text-neutral-200">${b.vehicleNumber}</td>
+              <td class="p-3 text-xs font-sans text-neutral-300">
+                Bay ${b.slot?.slotNumber || 'N/A'}
+                <span class="block text-neutral-500 text-[11px]">${b.location?.name || ''}</span>
               </td>
-              <td class="p-3 text-xs font-bold text-emerald-400">₹${b.totalAmount}</td>
-              <td class="p-3">
-                <span class="px-2 py-0.5 rounded text-[11px] font-bold border ${statusBadges} uppercase">
+              <td class="p-3 text-xs font-mono text-neutral-200">₹${b.totalAmount}</td>
+              <td class="p-3 font-sans">
+                <span class="status-indicator status-badge ${b.status}">
+                  <span class="status-dot ${b.status}"></span>
                   ${b.status}
                 </span>
               </td>
-              <td class="p-3 text-right">
+              <td class="p-3 text-right font-sans">
                 ${
                   b.status === 'confirmed' || b.status === 'checked_in'
                     ? `<button 
                         onclick="BookingsModule.cancelBooking('${b._id}')" 
-                        class="px-2.5 py-1 bg-rose-900/40 hover:bg-rose-900 text-rose-300 border border-rose-800 rounded text-xs">
-                        Cancel (DELETE)
+                        class="px-2 py-1 bg-neutral-900 hover:bg-rose-950 text-neutral-400 hover:text-rose-300 border border-neutral-800 rounded text-xs">
+                        Cancel
                       </button>`
-                    : '<span class="text-xs text-gray-500">—</span>'
+                    : '<span class="text-xs text-neutral-600">—</span>'
                 }
               </td>
             </tr>
@@ -464,7 +440,7 @@ const AdminModule = {
     try {
       const response = await API.slots.toggleStatus(slotId);
       if (response.success) {
-        App.showToast(`Slot status toggled to: ${response.data.status}`, 'info');
+        App.showToast(`Bay status toggled to: ${response.data.status}`, 'info');
         this.loadAdminSlots();
         this.refreshAdminStats();
       }
@@ -474,11 +450,11 @@ const AdminModule = {
   },
 
   async deleteSlot(slotId) {
-    if (!confirm('Are you sure you want to delete this parking slot?')) return;
+    if (!confirm('Delete this parking slot?')) return;
     try {
       const response = await API.slots.delete(slotId);
       if (response.success) {
-        App.showToast('Slot deleted successfully!', 'success');
+        App.showToast('Bay removed.', 'success');
         this.loadAdminSlots();
         this.refreshAdminStats();
       }
@@ -488,11 +464,11 @@ const AdminModule = {
   },
 
   async deleteLocation(locId) {
-    if (!confirm('Are you sure you want to delete this location? ALL slots belonging to this location will also be deleted!')) return;
+    if (!confirm('Delete this facility and all its bays?')) return;
     try {
       const response = await API.locations.delete(locId);
       if (response.success) {
-        App.showToast('Location and associated slots deleted successfully!', 'success');
+        App.showToast('Facility removed.', 'success');
         this.loadAdminLocations();
         this.loadAdminSlots();
         this.refreshAdminStats();
@@ -529,7 +505,7 @@ const AdminModule = {
 
       const response = await API.slots.create(payload);
       if (response.success) {
-        App.showToast('🎉 Parking Slot Created Successfully (POST /api/slots)!', 'success');
+        App.showToast('Parking bay created.', 'success');
         bootstrap.Modal.getInstance(document.getElementById('addSlotModal')).hide();
         document.getElementById('addSlotForm').reset();
         this.loadAdminSlots();
@@ -558,13 +534,13 @@ const AdminModule = {
           lng: Number(document.getElementById('newLocLng').value),
         },
         baseRate: Number(document.getElementById('newLocRate').value) || 40,
-        operatingHours: document.getElementById('newLocHours').value.trim() || '24/7 Open',
+        operatingHours: document.getElementById('newLocHours').value.trim() || '24/7',
         description: document.getElementById('newLocDesc').value.trim(),
       };
 
       const response = await API.locations.create(payload);
       if (response.success) {
-        App.showToast('🎉 Location Created Successfully (POST /api/locations)!', 'success');
+        App.showToast('Facility registered.', 'success');
         bootstrap.Modal.getInstance(document.getElementById('addLocationModal')).hide();
         document.getElementById('addLocationForm').reset();
         this.loadAdminLocations();
@@ -580,7 +556,7 @@ const AdminModule = {
   async triggerSensor(event) {
     const slotId = document.getElementById('sensorSlotSelect').value;
     if (!slotId) {
-      App.showToast('Please select a target parking slot first.', 'warning');
+      App.showToast('Please select a target bay first.', 'warning');
       return;
     }
 
@@ -589,8 +565,8 @@ const AdminModule = {
       if (response.success) {
         const log = document.getElementById('sensorLog');
         const timestamp = new Date().toLocaleTimeString();
-        log.innerHTML = `[${timestamp}] 📡 EVENT: ${event.toUpperCase()} -> Slot ${response.data.slotNumber} is now: ${response.data.status.toUpperCase()}<br/>` + log.innerHTML;
-        App.showToast(`Hardware Sensor: ${event.replace('_', ' ').toUpperCase()} recorded!`, 'success');
+        log.innerHTML = `[${timestamp}] SENSOR: ${event} -> Bay ${response.data.slotNumber} is ${response.data.status}<br/>` + log.innerHTML;
+        App.showToast(`Sensor event: ${event}`, 'success');
         this.loadAdminSlots();
         this.refreshAdminStats();
         if (SlotsModule.currentLocationId) {
