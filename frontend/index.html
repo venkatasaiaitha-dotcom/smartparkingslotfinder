@@ -47,7 +47,7 @@
   <!-- Unslopped Stylesheet -->
   <link rel="stylesheet" href="/css/style.css" />
 </head>
-<body class="min-h-screen flex flex-col bg-[#111216] text-[#ededed]">
+<body class="min-h-screen flex flex-col">
 
   <!-- Top Navigation Header -->
   <header class="sticky top-0 z-40 border-b border-white/[0.07] bg-[#14151a]/90 backdrop-blur-md">
@@ -114,10 +114,66 @@
         </nav>
 
         <!-- Right Side Controls -->
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2 sm:gap-3">
           <!-- Time in quiet mono -->
           <div class="hidden lg:flex items-center px-2.5 py-1 rounded bg-[#171820] border border-white/[0.06] text-xs font-mono text-neutral-400">
             <span id="liveClock">--:--:--</span>
+          </div>
+
+          <!-- Color Theme Picker Dropdown -->
+          <div class="dropdown">
+            <button 
+              class="px-2.5 py-1.5 rounded-md bg-[#171820] hover:bg-[#1f212b] text-neutral-300 hover:text-neutral-100 text-xs font-medium border border-white/[0.06] dropdown-toggle flex items-center gap-1.5 transition" 
+              type="button" 
+              id="themeDropdownBtn"
+              data-bs-toggle="dropdown"
+              title="Change color scheme">
+              <i class="fas fa-palette text-neutral-400"></i>
+              <span id="currentThemeLabel" class="hidden sm:inline">Theme</span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end shadow-xl border border-neutral-800 bg-[#171820] text-xs p-1" style="min-width: 185px;">
+              <li><span class="dropdown-header text-[10px] text-neutral-500 font-mono uppercase tracking-wider px-2 py-1">Color Palette</span></li>
+              <li>
+                <a class="dropdown-item py-1.5 px-2 rounded cursor-pointer hover:bg-neutral-800 text-neutral-200 flex items-center gap-2" 
+                   data-theme-option="default"
+                   onclick="App.setTheme('default')">
+                  <span class="w-2.5 h-2.5 rounded-full bg-[#2f81f7] inline-block border border-white/20"></span>
+                  <span>Obsidian Cobalt</span>
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item py-1.5 px-2 rounded cursor-pointer hover:bg-neutral-800 text-neutral-200 flex items-center gap-2" 
+                   data-theme-option="light"
+                   onclick="App.setTheme('light')">
+                  <span class="w-2.5 h-2.5 rounded-full bg-[#ffffff] inline-block border border-neutral-400"></span>
+                  <span>Studio Light</span>
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item py-1.5 px-2 rounded cursor-pointer hover:bg-neutral-800 text-neutral-200 flex items-center gap-2" 
+                   data-theme-option="emerald"
+                   onclick="App.setTheme('emerald')">
+                  <span class="w-2.5 h-2.5 rounded-full bg-[#10b981] inline-block border border-white/20"></span>
+                  <span>Emerald Mobility</span>
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item py-1.5 px-2 rounded cursor-pointer hover:bg-neutral-800 text-neutral-200 flex items-center gap-2" 
+                   data-theme-option="amber"
+                   onclick="App.setTheme('amber')">
+                  <span class="w-2.5 h-2.5 rounded-full bg-[#f59e0b] inline-block border border-white/20"></span>
+                  <span>Warm Bronze</span>
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item py-1.5 px-2 rounded cursor-pointer hover:bg-neutral-800 text-neutral-200 flex items-center gap-2" 
+                   data-theme-option="violet"
+                   onclick="App.setTheme('violet')">
+                  <span class="w-2.5 h-2.5 rounded-full bg-[#8b5cf6] inline-block border border-white/20"></span>
+                  <span>Cyber Violet</span>
+                </a>
+              </li>
+            </ul>
           </div>
 
           <!-- Guest State -->

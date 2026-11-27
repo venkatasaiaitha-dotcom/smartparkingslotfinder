@@ -7,6 +7,7 @@ const App = {
   activeTab: 'mapTab',
 
   init() {
+    this.initTheme();
     this.updateUserNavState();
     this.setupGlobalListeners();
 
@@ -17,6 +18,44 @@ const App = {
     ApiTesterModule.init();
 
     this.startLiveClock();
+  },
+
+  initTheme() {
+    const savedTheme = localStorage.getItem('smart_parking_theme') || 'default';
+    this.setTheme(savedTheme, false);
+  },
+
+  setTheme(themeName, showToast = true) {
+    const validThemes = ['default', 'light', 'emerald', 'amber', 'violet'];
+    if (!validThemes.includes(themeName)) themeName = 'default';
+
+    document.documentElement.setAttribute('data-theme', themeName);
+    localStorage.setItem('smart_parking_theme', themeName);
+
+    const labels = {
+      default: 'Obsidian',
+      light: 'Studio Light',
+      emerald: 'Emerald',
+      amber: 'Bronze',
+      violet: 'Violet',
+    };
+
+    const labelEl = document.getElementById('currentThemeLabel');
+    if (labelEl) {
+      labelEl.innerText = labels[themeName] || 'Theme';
+    }
+
+    document.querySelectorAll('[data-theme-option]').forEach((el) => {
+      if (el.getAttribute('data-theme-option') === themeName) {
+        el.classList.add('bg-neutral-800', 'font-semibold');
+      } else {
+        el.classList.remove('bg-neutral-800', 'font-semibold');
+      }
+    });
+
+    if (showToast) {
+      this.showToast(`Theme switched to ${labels[themeName]}`, 'info');
+    }
   },
 
   startLiveClock() {
